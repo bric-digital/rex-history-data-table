@@ -1,6 +1,11 @@
 import $ from 'jquery'
 
-import 'bootstrap-table'
+import './jquery-global.mjs'
+// Import the ES-module source, not the package main: bootstrap-table ships a UMD
+// dist but declares "type": "module", so bundlers parse the UMD as ESM and its
+// global fallback crashes on an undefined top-level `this`. The source expects a
+// global jQuery, provided by the shim import above.
+import 'bootstrap-table/src/bootstrap-table.js'
 import 'bootstrap-table/dist/bootstrap-table.min.css'
 
 import {
