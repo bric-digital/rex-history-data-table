@@ -1,0 +1,36 @@
+{
+    "name": "@bric/rex-history-data-table",
+    "version": "0.1.0",
+    "description": "REX module rendering collected browser-history visits as a searchable, sortable data table with per-row deletion.",
+    "keywords": ["extension", "rex", "history", "table"],
+    "author": "Behavioral Research Innovation Center",
+    "license": "Apache-2.0",
+    "type": "module",
+    "homepage": "https://github.com/bric-digital/rex-history-data-table",
+    "bugs": { "url": "https://github.com/bric-digital/rex-history-data-table/issues" },
+    "repository": { "type": "git", "url": "git+https://github.com/bric-digital/rex-history-data-table.git" },
+    "exports": {
+        "./extension": "./src/extension.mts",
+        "./library": "./src/visit-rows.mts"
+    },
+    "scripts": {
+        "build": "tsc",
+        "lint": "eslint src",
+        "test": "playwright test"
+    },
+    "dependencies": {
+        "bootstrap-table": "^1.24.0",
+        "jquery": "^3.7.1"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.1",
+        "@playwright/test": "^1.48.0",
+        "@types/jquery": "^3.5.33",
+        "chrome-types": "^0.1.387",
+        "eslint": "^9.39.1",
+        "globals": "^16.5.0",
+        "jiti": "^2.6.1",
+        "typescript": "^5.9.2",
+        "typescript-eslint": "^8.46.3"
+    }
+}
