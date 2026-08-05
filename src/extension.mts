@@ -1,5 +1,8 @@
 import $ from 'jquery'
 
+import { REXExtensionModule } from '@bric/rex-core/extension'
+import { type REXUIDefinition } from '@bric/rex-core/common'
+
 import './jquery-global.mjs'
 // Import the ES-module source, not the package main: bootstrap-table ships a UMD
 // dist but declares "type": "module", so bundlers parse the UMD as ESM and its
@@ -128,7 +131,10 @@ function buildVisitsTable(rows: VisitRow[], onSelectionChange: () => void): void
     data: rows,
     striped: true,
     pagination: true,
+    pageSize: 20,
     search: true,
+    sortName: 'date',
+    sortOrder: 'desc',
     detailView: true,
     detailFormatter: visitDetailFormatter,
     checkboxHeader: false,
@@ -160,7 +166,10 @@ function buildDomainsTable(domainCounts: DomainCount[], onSelectionChange: () =>
     data: domainCounts,
     striped: true,
     pagination: true,
+    pageSize: 20,
     search: true,
+    sortName: 'visits',
+    sortOrder: 'desc',
     checkboxHeader: false,
     toolbar: '#domains-toolbar',
     uniqueId: 'domain',
@@ -189,6 +198,66 @@ function activateTab(tab: 'visits' | 'domains', rows: VisitRow[], domainCounts: 
     bootstrapTable('#domains-table').bootstrapTable('resetView')
   }
 }
+
+export class HistoryDataTableExtensionModule extends REXExtensionModule {
+  setup(): void {}
+
+  fetchHtmlInterface(identifier: string): string | null {
+    if (identifier !== 'data-table') {
+      return null
+    }
+
+    return '<div class="col-12" id="data-table-screen">' +
+      '<div class="mb-3">' +
+        '<button class="btn btn-outline-secondary btn-sm" id="back-to-main">' +
+          '<i class="bi bi-arrow-left me-1"></i>Back to Main' +
+        '</button>' +
+      '</div>' +
+      '<div id="data-table-root"></div>' +
+    '</div>'
+  }
+
+  activateInterface(uiDefinition: REXUIDefinition): boolean {
+    if (uiDefinition.identifier !== 'data-table') {
+      return false
+    }
+
+    this.waitForElement('#data-table-root')
+      .then((root) => renderHistoryDataTable(root as HTMLElement))
+      .catch((error: unknown) => {
+        console.error('[rex-history-data-table] Failed to render:', error)
+      })
+
+    return true
+  }
+
+  private waitForElement(selector: string): Promise<Element> {
+    return new Promise((resolve) => {
+      const existing = document.querySelector(selector)
+
+      if (existing !== null) {
+        resolve(existing)
+        return
+      }
+
+      const observer = new MutationObserver(() => {
+        const found = document.querySelector(selector)
+
+        if (found !== null) {
+          observer.disconnect()
+          resolve(found)
+        }
+      })
+
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true
+      })
+    })
+  }
+}
+
+export default new HistoryDataTableExtensionModule()
 
 export function renderHistoryDataTable(container: HTMLElement): Promise<void> {
   return fetchRecords()
@@ -230,7 +299,7 @@ export function renderHistoryDataTable(container: HTMLElement): Promise<void> {
 
         if (confirm('Do you want to PERMANENTLY remove the checked visits from the locally collected data?')) {
           deletePoints(doomed)
-            .then(() => { location.reload() })
+            .then(() => renderHistoryDataTable(container))
             .catch((error) => { console.error('[rex-history-data-table] Delete failed:', error) })
         }
       })
@@ -247,7 +316,7 @@ export function renderHistoryDataTable(container: HTMLElement): Promise<void> {
 
         if (confirm('Do you want to PERMANENTLY remove all visits to the checked domains from the locally collected data?')) {
           deletePoints(doomed)
-            .then(() => { location.reload() })
+            .then(() => renderHistoryDataTable(container))
             .catch((error) => { console.error('[rex-history-data-table] Delete failed:', error) })
         }
       })

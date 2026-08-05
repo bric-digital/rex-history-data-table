@@ -19,6 +19,7 @@
         "test": "playwright test"
     },
     "dependencies": {
+        "@bric/rex-core": "github:bric-digital/rex-core#main",
         "bootstrap-table": "^1.24.0",
         "jquery": "^3.7.1"
     },
