@@ -78,9 +78,14 @@ export function mapRecordToRow(record: HistoryVisitRecord): VisitRow {
 
   const url = `${dataPoint.url ?? ''}`
 
+  // Filter-list hits arrive with the URL replaced by a CATEGORY placeholder
+  // and the domain blanked; label them instead of showing an empty cell.
+  const rawDomain = `${dataPoint.domain ?? ''}`
+  const domain = url.startsWith('CATEGORY:') && rawDomain === '' ? 'blocked' : rawDomain
+
   return {
     dataPointId: record.dataPointId ?? -1,
-    domain: `${dataPoint.domain ?? ''}`,
+    domain,
     date: typeof dataPoint.date === 'number' ? dataPoint.date : record.date,
     title: `${dataPoint.title ?? ''}`,
     url,
@@ -95,6 +100,12 @@ export function aggregateDomains(rows: VisitRow[]): DomainCount[] {
   const counts = new Map<string, number>()
 
   for (const row of rows) {
+    // Rows with no usable domain (unparseable URLs, local files) would show
+    // as a blank line in the domains table; drop them. 'blocked' aggregates.
+    if (row.domain === '' || row.domain === 'not available') {
+      continue
+    }
+
     counts.set(row.domain, (counts.get(row.domain) ?? 0) + 1)
   }
 

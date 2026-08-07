@@ -142,3 +142,25 @@ test.describe('summaries', () => {
     expect(domainsSummary([], [])).toBe('No visits collected yet')
   })
 })
+
+test.describe('blank and blocked domains', () => {
+  test('filter-list hits get a blocked label instead of a blank domain', () => {
+    const mapped = mapRecordToRow(visitRecord({ url: 'CATEGORY:social', domain: '', title: '' }))
+    expect(mapped.domain).toBe('blocked')
+  })
+
+  test('domains table drops unusable domains and aggregates blocked', () => {
+    const rows = [
+      row('wikipedia.org', 1),
+      row('blocked', 2),
+      row('blocked', 3),
+      row('', 4),
+      row('not available', 5)
+    ]
+
+    expect(aggregateDomains(rows)).toEqual([
+      { domain: 'blocked', visits: 2 },
+      { domain: 'wikipedia.org', visits: 1 }
+    ])
+  })
+})
