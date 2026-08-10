@@ -39,6 +39,7 @@ function pageSkeleton(): string {
   return '<div class="container-fluid py-3" id="history-data-table">' +
     '  <h1 id="data-table-title">All Visits</h1>' +
     '  <h5 class="text-muted" id="data-table-subtitle"></h5>' +
+    '  <div class="d-none" id="data-table-intro"></div>' +
     '  <ul class="nav nav-tabs mt-3" id="data-table-tabs">' +
     '    <li class="nav-item"><a class="nav-link active" href="#" id="data-table-tab-visits">All Visits</a></li>' +
     '    <li class="nav-item"><a class="nav-link" href="#" id="data-table-tab-domains">Domains</a></li>' +
@@ -85,6 +86,27 @@ function visitDetailFormatter(_index: number, row: VisitRow): string {
 function fetchRecords(): Promise<HistoryVisitRecord[]> {
   return chrome.runtime.sendMessage({ messageType: 'getLocalDownloadRecords' })
     .then((records: HistoryVisitRecord[] | undefined) => records ?? [])
+}
+
+// Researchers explain the table in their own words (e.g. how the lists shape
+// what is collected) via history_data_table.intro_html. Same trust model as
+// welcome_content: configuration HTML is study-controlled, rendered as-is.
+function loadIntro(): void {
+  Promise.resolve(chrome.runtime.sendMessage({ messageType: 'fetchConfiguration' }))
+    .then((configuration: Record<string, unknown> | undefined) => {
+      const section = configuration?.['history_data_table'] as Record<string, unknown> | undefined
+      const introHtml = section?.['intro_html']
+
+      const container = document.getElementById('data-table-intro')
+
+      if (typeof introHtml === 'string' && introHtml.length > 0 && container !== null) {
+        container.innerHTML = introHtml
+        container.classList.remove('d-none')
+      }
+    })
+    .catch((error) => {
+      console.warn('[rex-history-data-table] Unable to load intro text:', error)
+    })
 }
 
 function deletePoints(dataPointIds: number[]): Promise<void> {
@@ -266,6 +288,8 @@ export function renderHistoryDataTable(container: HTMLElement): Promise<void> {
       const domainCounts = aggregateDomains(rows)
 
       container.innerHTML = pageSkeleton()
+
+      loadIntro()
 
       const visitSelections = (): VisitRow[] => bootstrapTable('#all-visits-table').bootstrapTable('getSelections')
       const domainSelections = (): DomainCount[] => bootstrapTable('#domains-table').bootstrapTable('getSelections')
