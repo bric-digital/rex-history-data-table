@@ -1,14 +1,24 @@
 {
     "name": "@bric/rex-history-data-table",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "REX module rendering collected browser-history visits as a searchable, sortable data table with per-row deletion.",
-    "keywords": ["extension", "rex", "history", "table"],
+    "keywords": [
+        "extension",
+        "rex",
+        "history",
+        "table"
+    ],
     "author": "Behavioral Research Innovation Center",
     "license": "Apache-2.0",
     "type": "module",
     "homepage": "https://github.com/bric-digital/rex-history-data-table",
-    "bugs": { "url": "https://github.com/bric-digital/rex-history-data-table/issues" },
-    "repository": { "type": "git", "url": "git+https://github.com/bric-digital/rex-history-data-table.git" },
+    "bugs": {
+        "url": "https://github.com/bric-digital/rex-history-data-table/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/bric-digital/rex-history-data-table.git"
+    },
     "exports": {
         "./extension": "./src/extension.mts",
         "./library": "./src/visit-rows.mts"
@@ -16,10 +26,11 @@
     "scripts": {
         "build": "tsc",
         "lint": "eslint src",
-        "test": "playwright test"
+        "test": "playwright test",
+        "release:tag": "node scripts/tag-release.mjs"
     },
     "dependencies": {
-        "@bric/rex-core": "github:bric-digital/rex-core#main",
+        "@bric/rex-core": "github:bric-digital/rex-core#v0.1.0",
         "bootstrap-table": "^1.24.0",
         "jquery": "^4.0.0"
     },
