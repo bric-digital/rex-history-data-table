@@ -1,5 +1,7 @@
 # rex-history-data-table
 
+Current release: `v0.1.1`. Versions follow rex-core's rule: [RELEASING.md](https://github.com/bric-digital/rex-core/blob/main/RELEASING.md).
+
 REX module that renders locally collected browser-history visits as a searchable,
 sortable data table, so researchers and participants can inspect the data an
 extension has collected without any backend server.
